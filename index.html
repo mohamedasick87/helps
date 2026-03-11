@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pennyhelps — When work feels heavy, Penny listens.</title>
+  <meta name="description" content="A confidential AI-powered emotional support platform for employees. Talk, feel supported, and never feel alone at work." />
+
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:        #080810;
+      --surface:   #0f0f1a;
+      --surface2:  #161625;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --text:      #f0f0f8;
+      --text-2:    #9999bb;
+      --text-3:    #55556a;
+      --violet:    #7f5af0;
+      --violet-2:  #a78bfa;
+      --green:     #2cb67d;
+      --green-2:   #34d399;
+      --red:       #f43f5e;
+      --amber:     #f59e0b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8,8,16,0.8);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Instrument Serif', serif;
+      font-size: 22px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-logo em {
+      font-style: italic;
+      color: var(--violet-2);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.18s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--violet) !important;
+      color: white !important;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      font-size: 13.5px !important;
+      transition: all 0.18s !important;
+    }
+
+    .nav-cta:hover {
+      background: #6d4de0 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(127,90,240,0.35);
+    }
+
+    .hamburger-nav {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      color: var(--text-2);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 15px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: rgba(127,90,240,0.15);
+      top: -200px; right: -100px;
+    }
+
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: rgba(44,182,125,0.08);
+      bottom: -100px; left: -100px;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: rgba(127,90,240,0.08);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Grid lines */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    }
+
+    .hero-inner { max-width: 800px; position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(127,90,240,0.1);
+      border: 1px solid rgba(127,90,240,0.3);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--violet-2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--violet-2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:0.4; transform:scale(0.7); }
+    }
+
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: var(--text);
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--violet-2);
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 580px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--violet);
+      color: white;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1), transparent);
+    }
+
+    .btn-primary:hover {
+      background: #6d4de0;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(127,90,240,0.4);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text-2);
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border2);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.2);
+      background: var(--surface);
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-3);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      animation: fadeUp 1s 0.8s ease both;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(var(--violet), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50%      { opacity: 1;   transform: scaleY(0.6); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 32px 0;
+    }
+
+    .stats-bar .container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 0 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .stat-num span { color: var(--violet-2); }
+
+    .stat-desc {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--violet-2);
+      margin-bottom: 16px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--violet-2);
+    }
+
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.8px;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-title em { font-style: italic; color: var(--violet-2); }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 560px;
+      font-weight: 300;
+    }
+
+    /* ── ABOUT ── */
+    .about { padding: 100px 0; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-visual {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-visual::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--violet), transparent);
+    }
+
+    .chat-bubble {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      animation: fadeUp 0.5s ease both;
+      position: relative;
+    }
+
+    .chat-bubble.user {
+      background: rgba(127,90,240,0.1);
+      border-color: rgba(127,90,240,0.2);
+      margin-left: 20px;
+      color: var(--text);
+    }
+
+    .chat-bubble.bot {
+      margin-right: 20px;
+      color: var(--text-2);
+    }
+
+    .chat-bubble.bot::before {
+      content: '⚡ Penny';
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--violet-2);
+      margin-bottom: 6px;
+    }
+
+    .chat-bubble:nth-child(1) { animation-delay: 0.1s; }
+    .chat-bubble:nth-child(2) { animation-delay: 0.3s; }
+    .chat-bubble:nth-child(3) { animation-delay: 0.5s; }
+    .chat-bubble:nth-child(4) { animation-delay: 0.7s; }
+
+    .risk-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(44,182,125,0.08);
+      border: 1px solid rgba(44,182,125,0.2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--green-2);
+      font-weight: 500;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how { padding: 100px 0; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--violet), var(--green));
+      z-index: 0;
+    }
+
+    .step {
+      text-align: center;
+      padding: 0 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--violet-2);
+      margin: 0 auto 20px;
+      transition: all 0.2s;
+    }
+
+    .step:hover .step-num {
+      background: rgba(127,90,240,0.15);
+      border-color: var(--violet);
+      box-shadow: 0 0 20px rgba(127,90,240,0.3);
+    }
+
+    .step h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+
+    /* ── FEATURES ── */
+    .features { padding: 100px 0; }
+
+    .features-header { margin-bottom: 60px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      transition: all 0.22s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-color, var(--violet)), transparent);
+      opacity: 0;
+      transition: opacity 0.22s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-card:nth-child(1) { --card-color: var(--violet); }
+    .feature-card:nth-child(2) { --card-color: var(--green); }
+    .feature-card:nth-child(3) { --card-color: var(--amber); }
+    .feature-card:nth-child(4) { --card-color: var(--red); }
+    .feature-card:nth-child(5) { --card-color: var(--violet-2); }
+    .feature-card:nth-child(6) { --card-color: var(--green-2); }
+
+    .feature-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 13.5px;
+      color: var(--text-3);
+      line-height: 1.65;
+    }
+
+    /* ── FUTURE ── */
+    .future { padding: 100px 0; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 60px;
+    }
+
+    .future-item {
+      display: flex;
+      gap: 16px;
+      padding: 22px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .future-item:hover { border-color: var(--border2); }
+
+    .future-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .future-item h4 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .future-item p {
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+
+    .future-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .tag-soon    { background: rgba(127,90,240,0.1); color: var(--violet-2); border: 1px solid rgba(127,90,240,0.2); }
+    .tag-planned { background: rgba(44,182,125,0.1); color: var(--green-2);  border: 1px solid rgba(44,182,125,0.2); }
+    .tag-idea    { background: rgba(245,158,11,0.1); color: var(--amber);    border: 1px solid rgba(245,158,11,0.2); }
+
+    /* ── NOTIFY ── */
+    .notify-section { padding: 100px 0; text-align: center; }
+
+    .notify-box {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .notify-form {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 36px;
+    }
+
+    .notify-form input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .notify-form input::placeholder { color: var(--text-3); }
+    .notify-form input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(127,90,240,0.15);
+    }
+
+    .notify-privacy {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* ── CONTACT ── */
+    .contact { padding: 100px 0; border-top: 1px solid var(--border); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .contact-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: rgba(127,90,240,0.1);
+      border: 1px solid rgba(127,90,240,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .contact-item h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+
+    .contact-item p, .contact-item a {
+      font-size: 14.5px;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: color 0.18s;
+    }
+
+    .contact-item a:hover { color: var(--violet-2); }
+
+    .contact-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .contact-form input,
+    .contact-form textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      resize: none;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: var(--text-3); }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(127,90,240,0.12);
+    }
+
+    .contact-form textarea { min-height: 120px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .footer-logo {
+      font-family: 'Instrument Serif', serif;
+      font-size: 18px;
+      color: var(--text-2);
+    }
+
+    .footer-logo em { font-style: italic; color: var(--violet-2); }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      color: var(--text-3);
+      text-decoration: none;
+      transition: color 0.18s;
+    }
+
+    .footer-links a:hover { color: var(--text-2); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1023px) {
+      .about-grid    { grid-template-columns: 1fr; gap: 40px; }
+      .steps         { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+      .steps::before { display: none; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid  { grid-template-columns: 1fr; gap: 48px; }
+      .stats-bar .container { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+      .stat-item     { border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+      .stat-item:nth-child(odd) { border-right: 1px solid var(--border); }
+      .stat-item:last-child, .stat-item:nth-last-child(2) { border-bottom: none; }
+    }
+
+    @media (max-width: 767px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hamburger-nav { display: block; }
+
+      .container { padding: 0 20px; }
+      .hero { padding: 100px 20px 70px; }
+
+      .features-grid { grid-template-columns: 1fr; }
+      .future-grid   { grid-template-columns: 1fr; }
+      .steps         { grid-template-columns: 1fr; }
+      .stats-bar .container { grid-template-columns: repeat(2, 1fr); }
+
+      .section-title { font-size: 2rem; }
+      .about, .how, .features, .future, .notify-section, .contact { padding: 70px 0; }
+
+      footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+    }
+
+    @media (max-width: 479px) {
+      .hero h1 { font-size: 2.6rem; }
+      .stats-bar .container { grid-template-columns: 1fr; }
+      .stat-item { border-right: none !important; border-bottom: 1px solid var(--border); }
+      .stat-item:last-child { border-bottom: none; }
+      .hero-actions { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Penny<em>helps</em></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#future">Roadmap</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#notify" class="nav-cta">Get Early Access</a></li>
+    </ul>
+    <button class="hamburger-nav" onclick="toggleMenu()">☰</button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about"    onclick="toggleMenu()">About</a>
+    <a href="#how"      onclick="toggleMenu()">How it works</a>
+    <a href="#features" onclick="toggleMenu()">Features</a>
+    <a href="#future"   onclick="toggleMenu()">Roadmap</a>
+    <a href="#contact"  onclick="toggleMenu()">Contact</a>
+    <a href="#notify"   onclick="toggleMenu()" style="color: var(--violet-2); font-weight:600;">Get Early Access →</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="hero-inner">
+      <div class="hero-badge">Coming Soon — Early Access Open</div>
+      <h1>When work feels heavy,<br><em>Penny listens.</em></h1>
+      <p>A quiet, confidential space where employees can talk, feel supported, and never feel alone at work. Powered by AI — built with empathy.</p>
+      <div class="hero-actions">
+        <a href="#notify" class="btn-primary">Get Early Access →</a>
+        <a href="#about"  class="btn-secondary">Learn more ↓</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      scroll
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="container">
+      <div class="stat-item">
+        <div class="stat-num">1 in <span>4</span></div>
+        <div class="stat-desc">employees experience mental health issues at work</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>76</span>%</div>
+        <div class="stat-desc">say work is a significant source of stress</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>£56</span>bn</div>
+        <div class="stat-desc">lost annually in the UK to workplace mental health</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>24</span>/7</div>
+        <div class="stat-desc">Penny is always available — no appointments needed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-label">About Pennyhelps</div>
+          <h2 class="section-title">A confidential space for <em>every employee</em></h2>
+          <p class="section-sub">Pennyhelps is an AI-powered emotional support platform built for the modern workplace. Employees connect via WhatsApp — no app to download, no forms to fill in. Just a quiet conversation with Penny.</p>
+          <br><br>
+          <p class="section-sub">Behind the scenes, our intelligent system monitors emotional wellbeing trends and alerts HR or welfare teams when someone might need real support — all while keeping individual conversations private and confidential.</p>
+        </div>
+        <div class="about-visual">
+          <div class="chat-bubble user">
+            "I've been really overwhelmed lately. The workload is just too much and I can't sleep properly anymore."
+          </div>
+          <div class="chat-bubble bot">
+            That sounds really exhausting — carrying that much pressure day after day takes a real toll. You're not alone in feeling this way, and it's important you reached out. Can you tell me a bit more about what's been weighing on you most?
+          </div>
+          <div class="chat-bubble user">
+            "It's mostly the deadlines. I feel like I'm always behind and nobody notices."
+          </div>
+          <div class="risk-indicator">
+            ✅ AI Analysis — Risk: Low-Medium · Follow-up recommended within 48hrs
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="container">
+      <div style="text-align:center; margin-bottom: 16px;">
+        <div class="section-label" style="justify-content:center;">How it works</div>
+        <h2 class="section-title">Simple for employees.<br><em>Powerful for organisations.</em></h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Employee messages Penny</h3>
+          <p>Users send a WhatsApp message — no app, no login, no friction.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Penny responds with empathy</h3>
+          <p>AI generates a warm, human-like supportive reply instantly.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>AI analyses the message</h3>
+          <p>Emotional state, risk level and recommended follow-up are generated.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>Admin is alerted if needed</h3>
+          <p>High-risk messages trigger immediate alerts to welfare teams.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-header">
+        <div class="section-label">Platform Features</div>
+        <h2 class="section-title">Everything your team needs<br>to <em>support wellbeing</em></h2>
+        <p class="section-sub">A complete system — from the first employee message to the final admin report.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>WhatsApp-native</h3>
+          <p>Employees use WhatsApp — the app they already have. Zero friction, zero downloads, immediate adoption.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3>AI Emotional Analysis</h3>
+          <p>Every message is analysed by Gemini AI — detecting emotional state, risk level and recommending next steps.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🚨</div>
+          <h3>High-Risk Alerts</h3>
+          <p>When someone is struggling, welfare teams receive an instant WhatsApp alert — so no one slips through the cracks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Admin Dashboard</h3>
+          <p>A beautiful, secure dashboard showing all conversations, risk levels, and AI analysis — colour-coded for quick action.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Confidential & Secure</h3>
+          <p>All data is stored securely. Individual conversations are never shared — only aggregated insights go to management.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Always Available</h3>
+          <p>Penny is online 24/7 — ready when employees need support at 2am, on weekends, or during the most stressful deadlines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUTURE -->
+  <section class="future" id="future">
+    <div class="container">
+      <div class="section-label">Product Roadmap</div>
+      <h2 class="section-title">Where we're <em>headed next</em></h2>
+      <p class="section-sub">We're just getting started. Here's what's coming to Pennyhelps.</p>
+      <div class="future-grid">
+        <div class="future-item">
+          <div class="future-icon">📈</div>
+          <div>
+            <span class="future-tag tag-soon">Coming soon</span>
+            <h4>Analytics & Trend Reports</h4>
+            <p>Visual charts showing emotional wellbeing trends across departments, risk distribution over time, and weekly summaries.</p>
+          </div>
+        </div>
+        <div class="future-item">
+          <div class="future-icon">🌍</div>
+          <div>
+            <span class="future-tag tag-soon">Coming soon</span>
+            <h4>Multi-language Support</h4>
+            <p>Penny will detect and respond in the user's language — making support truly accessible to diverse workforces.</p>
+          </div>
+        </div>
+        <div class="future-item">
+          <div class="future-icon">📤</div>
+          <div>
+            <span class="future-tag tag-planned">Planned</span>
+            <h4>Export & Reporting</h4>
+            <p>Download full reports as Excel or PDF — ready for board presentations, audits, or HR reviews.</p>
+          </div>
+        </div>
+        <div class="future-item">
+          <div class="future-icon">🧠</div>
+          <div>
+            <span class="future-tag tag-planned">Planned</span>
+            <h4>AI Memory & Context</h4>
+            <p>Penny will remember past conversations — building a richer picture of each employee's wellbeing journey over time.</p>
+          </div>
+        </div>
+        <div class="future-item">
+          <div class="future-icon">📱</div>
+          <div>
+            <span class="future-tag tag-idea">Exploring</span>
+            <h4>Dedicated Mobile App</h4>
+            <p>A standalone Pennyhelps app with richer features, mood tracking, guided exercises and resource libraries.</p>
+          </div>
+        </div>
+        <div class="future-item">
+          <div class="future-icon">🔗</div>
+          <div>
+            <span class="future-tag tag-idea">Exploring</span>
+            <h4>HR System Integrations</h4>
+            <p>Connect Pennyhelps directly to Slack, Teams, BambooHR and other HR tools your organisation already uses.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTIFY -->
+  <section class="notify-section" id="notify">
+    <div class="container">
+      <div class="notify-box">
+        <div class="section-label" style="justify-content:center;">Early Access</div>
+        <h2 class="section-title">Be the first to <em>experience Penny</em></h2>
+        <p class="section-sub" style="margin:0 auto;">Join the waitlist and get early access when we launch. No spam — just one email when Penny is ready.</p>
+        <form
+          class="notify-form"
+          name="notify"
+          method="POST"
+          data-netlify="true"
+          action="/thank-you.html"
+        >
+          <input type="hidden" name="form-name" value="notify" />
+          <input type="email" name="email" placeholder="Enter your work email" required />
+          <button type="submit" class="btn-primary">Notify me →</button>
+        </form>
+        <p class="notify-privacy">🔒 We respect your privacy. One email only, when we launch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div>
+          <div class="section-label">Contact Us</div>
+          <h2 class="section-title">Let's <em>talk</em></h2>
+          <p class="section-sub">Have questions about Pennyhelps? Interested in piloting with your organisation? We'd love to hear from you.</p>
+          <br><br>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <h4>Email</h4>
+              <a href="mailto:support@pennyhelps.co.uk">support@pennyhelps.co.uk</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🌐</div>
+            <div>
+              <h4>Website</h4>
+              <a href="https://pennyhelps.co.uk">pennyhelps.co.uk</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div>
+              <h4>Based in</h4>
+              <p>United Kingdom 🇬🇧</p>
+            </div>
+          </div>
+        </div>
+
+        <form
+          class="contact-form"
+          name="contact"
+          method="POST"
+          data-netlify="true"
+          action="/thank-you.html"
+        >
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="text"  name="name"    placeholder="Your name"         required />
+          <input type="email" name="email"   placeholder="Your email"        required />
+          <input type="text"  name="company" placeholder="Company (optional)" />
+          <textarea           name="message" placeholder="Your message…"     required></textarea>
+          <button type="submit" class="btn-primary" style="align-self:flex-start;">Send message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Penny<em>helps</em></div>
+    <ul class="footer-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#future">Roadmap</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <span>© 2026 Pennyhelps. All rights reserved.</span>
+  </footer>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+    // Close menu on scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('mobileMenu').classList.remove('open');
+    });
+  </script>
+</body>
+</html>
